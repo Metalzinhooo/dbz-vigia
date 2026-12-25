@@ -1,0 +1,22 @@
+name: vigia
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: vigia
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 vigia.py
+        env:
+          ALVO: ${{ secrets.ALVO }}
+          WEBHOOK: ${{ secrets.WEBHOOK }}
+      - run: |
+          git add alerta.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=vigia -c user.email=vigia@users.noreply.github.com commit -m "estado do servidor"
+          git push
